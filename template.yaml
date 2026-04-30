@@ -1,0 +1,113 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  activity-api  –  Simple CRUD activity service
+  Runtime: python3.8  (outdated — target for AWS Transform upgrade)
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 128
+    Runtime: python3.8               # <-- outdated runtime; should become python3.13
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref ActivitiesTable
+        LOG_LEVEL: INFO
+
+Resources:
+
+  # ── Lambda Functions ────────────────────────────────────────────────────────
+
+  CreateActivityFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: activity-api-create
+      Handler: lambda_functions/activity_api.handler
+      Runtime: python3.8             # explicit override also outdated
+      Description: "Create a new activity record"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ActivitiesTable
+      Events:
+        CreateActivity:
+          Type: Api
+          Properties:
+            Path: /activities
+            Method: post
+
+  GetActivityFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: activity-api-get
+      Handler: lambda_functions/activity_api.handler
+      Runtime: python3.8
+      Description: "Retrieve a single activity by ID"
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ActivitiesTable
+      Events:
+        GetActivity:
+          Type: Api
+          Properties:
+            Path: /activities/{id}
+            Method: get
+
+  ListActivitiesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: activity-api-list
+      Handler: lambda_functions/activity_api.handler
+      Runtime: python3.8
+      Description: "List all activity records with optional filtering"
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ActivitiesTable
+      Events:
+        ListActivities:
+          Type: Api
+          Properties:
+            Path: /activities
+            Method: get
+
+  DeleteActivityFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: activity-api-delete
+      Handler: lambda_functions/activity_api.handler
+      Runtime: python3.8
+      Description: "Delete an activity record"
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ActivitiesTable
+      Events:
+        DeleteActivity:
+          Type: Api
+          Properties:
+            Path: /activities/{id}
+            Method: delete
+
+  # ── DynamoDB Table ──────────────────────────────────────────────────────────
+
+  ActivitiesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: activities
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+
+Outputs:
+  ApiEndpoint:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+
+  CreateFunctionArn:
+    Value: !GetAtt CreateActivityFunction.Arn
+
+  TableName:
+    Value: !Ref ActivitiesTable
