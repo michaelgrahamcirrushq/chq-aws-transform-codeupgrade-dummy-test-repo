@@ -6,7 +6,7 @@ from __future__ import annotations          # required in 3.8 for self-referenti
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, ClassVar, Dict, List, Optional
 
 
@@ -67,7 +67,7 @@ class ActivityEvent:
     operation: str                          # "create" | "update" | "delete"
     actor: str
     timestamp: str = field(
-        default_factory=lambda: datetime.utcnow().isoformat()  # utcnow deprecated
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
     metadata: Dict[str, Any] = field(default_factory=dict)    # Dict not dict
 
@@ -93,7 +93,7 @@ def make_activity(
     status: str = "active",
 ) -> ActivityRecord:
     """Factory to create a new ActivityRecord dict."""
-    now = datetime.utcnow().isoformat()    # utcnow deprecated
+    now = datetime.now(timezone.utc).isoformat()
     return ActivityRecord(
         id=str(uuid.uuid4()),
         name=name,

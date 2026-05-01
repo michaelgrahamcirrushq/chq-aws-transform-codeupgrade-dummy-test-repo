@@ -7,7 +7,7 @@ import logging
 import os
 import boto3
 from typing import Dict, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -42,7 +42,7 @@ def create_activity(event: dict) -> dict:
         "id": activity_id,
         "name": name,
         "description": body.get("description", ""),
-        "created_at": datetime.utcnow().isoformat(),   # utcnow() deprecated in 3.12
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "active",
     }
 

@@ -59,12 +59,12 @@ def coerce_to_str_list(value: Union[str, List[str], None]) -> List[str]:
 
 def utc_now_iso() -> str:
     """Return current UTC time as ISO-8601 string."""
-    return datetime.utcnow().isoformat() + "Z"   # utcnow() deprecated in 3.12
+    return datetime.now(timezone.utc).isoformat() + "Z"
 
 
 def utc_timestamp() -> float:
     """Return current UTC unix timestamp."""
-    return datetime.utcnow().timestamp()           # same issue
+    return datetime.now(timezone.utc).timestamp()
 
 
 # ── Exception handling: broad bare except still works but frowned upon ────────
