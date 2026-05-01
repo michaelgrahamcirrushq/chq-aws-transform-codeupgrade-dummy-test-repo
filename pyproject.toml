@@ -6,7 +6,7 @@ build-backend = "setuptools.backends.legacy:build"
 name = "activity-api"
 version = "1.0.0"
 description = "Simple CRUD activity API (test target for AWS Transform)"
-# Pinned to 3.8 minimum — transform should update this
+# Requires Python 3.13 minimum
 requires-python = ">=3.13"
 dependencies = [
     "boto3>=1.35.0",
@@ -32,12 +32,12 @@ addopts = "-v --tb=short"
 source = ["lambda_functions"]
 omit = ["tests/*"]
 
-# Black configured for Python 3.8 target
+# Black configured for Python 3.13 target
 [tool.black]
 target-version = ["py313"]
 line-length = 100
 
-# Mypy configured for Python 3.8
+# Mypy configured for Python 3.13
 [tool.mypy]
 python_version = "3.13"
 strict = false
