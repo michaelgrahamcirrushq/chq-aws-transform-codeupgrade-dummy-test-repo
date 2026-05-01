@@ -16,8 +16,8 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          # Pinned to 3.8 — transform should update this
-          python-version: "3.8"
+          # Updated to Python 3.13
+          python-version: "3.13"
 
       - name: Install dependencies
         run: |
@@ -31,7 +31,7 @@ jobs:
       - name: Lint check
         run: |
           pip install flake8
-          # E501 ignored for now; max-line-length reflects 3.8-era defaults
+          # E501 ignored for now
           flake8 lambda_functions/ --max-line-length=88 --ignore=E501,W503
 
   build:
@@ -44,7 +44,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: "3.8"       # also outdated here
+          python-version: "3.13"
 
       - name: Build deployment package
         run: |
