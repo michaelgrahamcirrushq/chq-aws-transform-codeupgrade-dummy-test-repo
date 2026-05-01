@@ -1,13 +1,12 @@
 """
 activity_api.py  –  Simple CRUD API for activity records
-Runtime: python3.8  (intentionally outdated)
+Runtime: python3.13
 """
 import json
 import logging
 import os
 import boto3
-from typing import Dict, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -24,7 +23,7 @@ def _response(status_code: int, body: dict) -> dict:
     }
 
 
-# ── Python 3.8: no walrus operator, no match/case, f-strings fine ────────────
+# ── Python 3.13: using modern patterns ───────────────────────────────────────
 
 def create_activity(event: dict) -> dict:
     body = json.loads(event.get("body") or "{}")
@@ -42,7 +41,7 @@ def create_activity(event: dict) -> dict:
         "id": activity_id,
         "name": name,
         "description": body.get("description", ""),
-        "created_at": datetime.utcnow().isoformat(),   # utcnow() deprecated in 3.12
+        "created_at": datetime.now(timezone.utc).isoformat(),
         "status": "active",
     }
 
@@ -73,7 +72,6 @@ def list_activities(event: dict) -> dict:
     result = table.scan()
     items = result.get("Items", [])
 
-    # Python 3.8 style – no structural pattern matching
     query_params = event.get("queryStringParameters") or {}
     status_filter = query_params.get("status")
     if status_filter is not None:
@@ -98,7 +96,6 @@ def handler(event: dict, context) -> dict:
     method = event.get("httpMethod", "")
     path = event.get("path", "")
 
-    # Old-style dispatch – no match/case
     if method == "POST" and path == "/activities":
         return create_activity(event)
     elif method == "GET" and "/activities/" in path:

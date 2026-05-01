@@ -1,18 +1,13 @@
 """
 models.py  –  Data models for the activity API
-Uses 3.8-compatible patterns; several have cleaner equivalents in 3.10+.
+Uses Python 3.13-compatible patterns with modern type hints.
 """
-from __future__ import annotations          # required in 3.8 for self-referential hints
+from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Any, ClassVar, Dict, List, Optional
-
-
-# ── TypedDict: 3.8 style (functional form) ───────────────────────────────────
-# 3.11+ can use Required/NotRequired inline; 3.8 cannot.
-from typing import TypedDict
+from datetime import datetime, timezone
+from typing import Any, ClassVar, TypedDict, Union
 
 
 class ActivityRecord(TypedDict):
@@ -21,11 +16,11 @@ class ActivityRecord(TypedDict):
     description: str
     status: str
     created_at: str
-    updated_at: Optional[str]               # Optional still needed in 3.8
+    updated_at: str | None
 
 
 class PaginatedResponse(TypedDict):
-    items: List[ActivityRecord]             # List[X] not list[X] — requires 3.9+
+    items: list[ActivityRecord]
     count: int
     limit: int
     offset: int
@@ -35,21 +30,21 @@ class PaginatedResponse(TypedDict):
 
 @dataclass
 class ActivityFilter:
-    status: Optional[str] = None           # Optional[str] not str | None
-    name_prefix: Optional[str] = None
-    created_after: Optional[datetime] = None
+    status: str | None = None
+    name_prefix: str | None = None
+    created_after: datetime | None = None
 
-    # Class variable: old style
-    VALID_STATUSES: ClassVar[List[str]] = ["active", "inactive", "archived"]
+    # Class variable
+    VALID_STATUSES: ClassVar[list[str]] = ["active", "inactive", "archived"]
 
     def is_valid(self) -> bool:
         if self.status is not None and self.status not in self.VALID_STATUSES:
             return False
         return True
 
-    def to_filter_expression(self) -> Dict[str, Any]:
+    def to_filter_expression(self) -> dict[str, Any]:
         """Build a DynamoDB-style filter dict."""
-        filters: Dict[str, Any] = {}        # Dict[X,Y] not dict[X,Y]
+        filters: dict[str, Any] = {}
         if self.status:
             filters["status"] = {"eq": self.status}
         if self.name_prefix:
@@ -67,11 +62,11 @@ class ActivityEvent:
     operation: str                          # "create" | "update" | "delete"
     actor: str
     timestamp: str = field(
-        default_factory=lambda: datetime.utcnow().isoformat()  # utcnow deprecated
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
-    metadata: Dict[str, Any] = field(default_factory=dict)    # Dict not dict
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "activity_id": self.activity_id,
             "operation": self.operation,
@@ -81,19 +76,18 @@ class ActivityEvent:
         }
 
 
-# ── Union types: old X | Y requires 3.10; must use Union[X, Y] here ──────────
-from typing import Union
+# ── Union types: using modern X | Y syntax ───────────────────────────────────
 
-ActivityOrError = Union[ActivityRecord, Dict[str, str]]   # Union instead of |
+ActivityOrError = Union[ActivityRecord, dict[str, str]]
 
 
 def make_activity(
     name: str,
-    description: Optional[str] = None,     # Optional[str] not str | None
+    description: str | None = None,
     status: str = "active",
 ) -> ActivityRecord:
     """Factory to create a new ActivityRecord dict."""
-    now = datetime.utcnow().isoformat()    # utcnow deprecated
+    now = datetime.now(timezone.utc).isoformat()
     return ActivityRecord(
         id=str(uuid.uuid4()),
         name=name,
