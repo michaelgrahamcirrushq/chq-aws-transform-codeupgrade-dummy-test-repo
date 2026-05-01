@@ -1,8 +1,8 @@
 # Dockerfile  –  local development / CI image
-# Base image intentionally pinned to python:3.8-slim (outdated)
-# AWS Transform should suggest upgrading to python:3.13-slim
+# Base image pinned to python:3.13-slim
+# Updated from python:3.8-slim for Python 3.13 compatibility
 
-FROM python:3.8-slim
+FROM python:3.13-slim
 
 WORKDIR /app
 

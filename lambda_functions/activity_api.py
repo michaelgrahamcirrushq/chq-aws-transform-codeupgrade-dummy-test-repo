@@ -1,6 +1,6 @@
 """
 activity_api.py  –  Simple CRUD API for activity records
-Runtime: python3.8  (intentionally outdated)
+Runtime: python3.13
 """
 import json
 import logging

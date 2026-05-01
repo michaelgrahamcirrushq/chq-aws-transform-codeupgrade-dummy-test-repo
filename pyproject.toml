@@ -7,7 +7,7 @@ name = "activity-api"
 version = "1.0.0"
 description = "Simple CRUD activity API (test target for AWS Transform)"
 # Pinned to 3.8 minimum — transform should update this
-requires-python = ">=3.8"
+requires-python = ">=3.13"
 dependencies = [
     "boto3>=1.26,<1.27",
     "requests>=2.28,<2.29",
@@ -22,7 +22,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["."]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -34,11 +34,11 @@ omit = ["tests/*"]
 
 # Black configured for Python 3.8 target
 [tool.black]
-target-version = ["py38"]       # should become py313
+target-version = ["py313"]
 line-length = 100
 
 # Mypy configured for Python 3.8
 [tool.mypy]
-python_version = "3.8"          # should become 3.13
+python_version = "3.13"
 strict = false
 ignore_missing_imports = true
