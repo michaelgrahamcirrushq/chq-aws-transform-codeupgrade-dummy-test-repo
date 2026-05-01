@@ -1,13 +1,13 @@
 """
 utils.py  –  Shared utility helpers
-Intentionally uses Python 3.8-era patterns throughout.
+Updated to Python 3.13 idioms.
 """
 import hashlib
 import json
 import os
 import re
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 
 # ── String formatting: old % style and .format() instead of f-strings ────────
@@ -22,9 +22,9 @@ def format_error_message(code: int, detail: str) -> str:
     return "Error {code}: {detail}".format(code=code, detail=detail)
 
 
-# ── Type hints: 3.8 style (no X | Y union syntax, no built-in generics) ──────
+# ── Type hints: modernized with built-in generics and X | None syntax ────────
 
-def parse_pagination(params: Optional[Dict[str, str]]) -> Tuple[int, int]:
+def parse_pagination(params: dict[str, str] | None) -> tuple[int, int]:
     """Return (limit, offset) from query string params."""
     if params is None:
         return (20, 0)
@@ -42,7 +42,7 @@ def parse_pagination(params: Optional[Dict[str, str]]) -> Tuple[int, int]:
     return (limit, offset)
 
 
-def coerce_to_str_list(value: Union[str, List[str], None]) -> List[str]:
+def coerce_to_str_list(value: str | list[str] | None) -> list[str]:
     """Normalise a value that might be a string or list into a list of strings."""
     # 3.8 style: no match/case, manual isinstance chain
     if value is None:
@@ -55,24 +55,24 @@ def coerce_to_str_list(value: Union[str, List[str], None]) -> List[str]:
         return [str(value)]
 
 
-# ── datetime: utcnow() is deprecated from 3.12 onwards ───────────────────────
+# ── datetime: fixed utcnow() deprecation (deprecated from 3.12) ──────────────
 
 def utc_now_iso() -> str:
     """Return current UTC time as ISO-8601 string."""
-    return datetime.utcnow().isoformat() + "Z"   # utcnow() deprecated in 3.12
+    return datetime.now(timezone.utc).isoformat() + "Z"
 
 
 def utc_timestamp() -> float:
     """Return current UTC unix timestamp."""
-    return datetime.utcnow().timestamp()           # same issue
+    return datetime.now(timezone.utc).timestamp()
 
 
-# ── Exception handling: broad bare except still works but frowned upon ────────
+# ── Exception handling: replaced bare except with except Exception ────────────
 
-def safe_json_loads(raw: str) -> Optional[Dict[str, Any]]:
+def safe_json_loads(raw: str) -> dict[str, Any] | None:
     try:
         return json.loads(raw)
-    except:                                        # bare except – bad practice
+    except Exception:                              # replaced bare except
         return None
 
 
@@ -94,16 +94,15 @@ def slugify(text: str) -> str:
 
 # ── Dict merge: 3.8 uses {**a, **b} instead of a | b (requires 3.9) ─────────
 
-def merge_dicts(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
+def merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     # 3.9+ would be:  return base | override
     return {**base, **override}
 
 
-# ── hashlib: md5 without usedforsecurity kwarg (added in 3.9) ─────────────────
+# ── hashlib: md5 with usedforsecurity=False (available since 3.9) ─────────────
 
 def checksum(data: str) -> str:
-    # 3.9+ would pass usedforsecurity=False for non-security use
-    return hashlib.md5(data.encode()).hexdigest()   # noqa: S324
+    return hashlib.md5(data.encode(), usedforsecurity=False).hexdigest()   # noqa: S324
 
 
 # ── os.path instead of pathlib (older style) ─────────────────────────────────
