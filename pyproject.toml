@@ -31,12 +31,12 @@ addopts = "-v --tb=short"
 source = ["lambda_functions"]
 omit = ["tests/*"]
 
-# Black configured for Python 3.8 target
+# Black configured for Python 3.13 target
 [tool.black]
 target-version = ["py313"]       # updated for Python 3.13
 line-length = 100
 
-# Mypy configured for Python 3.8
+# Mypy configured for Python 3.13
 [tool.mypy]
 python_version = "3.13"          # updated for Python 3.13
 strict = false
