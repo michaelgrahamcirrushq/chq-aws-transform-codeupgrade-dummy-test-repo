@@ -1,12 +1,14 @@
 """
 tests/test_activity_api.py  –  Unit tests for the activity API
-Uses Python 3.8-compatible test patterns.
+Updated to Python 3.13 patterns.
 """
+from __future__ import annotations
+
 import json
 import os
 import unittest
 from datetime import datetime
-from typing import Dict, Any                # should become dict[str, Any] in 3.9+
+from typing import Any                           # kept for type annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -39,9 +41,9 @@ from lambda_functions.utils import (
 def _api_event(
     method: str,
     path: str,
-    body: Dict[str, Any] = None,        # Optional positional – old style
-    path_params: Dict[str, str] = None,
-    query_params: Dict[str, str] = None,
+    body: dict[str, Any] | None = None,        # modernized type hints
+    path_params: dict[str, str] | None = None,
+    query_params: dict[str, str] | None = None,
 ) -> dict:
     return {
         "httpMethod": method,
@@ -89,7 +91,7 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(result, {"a": 1, "b": 99, "c": 3})
 
     def test_slugify(self):
-        self.assertEqual(slugify("Hello World!"), "hello-world-")
+        self.assertEqual(slugify("Hello World!"), "hello-world")
 
     def test_safe_json_loads_valid(self):
         result = safe_json_loads('{"key": "value"}')

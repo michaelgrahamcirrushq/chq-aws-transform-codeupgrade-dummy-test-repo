@@ -2,6 +2,8 @@
 utils.py  –  Shared utility helpers
 Updated to Python 3.13 idioms.
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import os

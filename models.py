@@ -2,6 +2,7 @@
 models.py  –  Data models for the activity API
 Updated to Python 3.13 idioms.
 """
+from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
@@ -29,9 +30,9 @@ class PaginatedResponse(TypedDict):
     offset: int
 
 
-# ── Dataclass: slots=True (added in 3.10) ────────────────────────────────────
+# ── Dataclass: modernized with Python 3.13 type hints ────────────────────────
 
-@dataclass(slots=True)
+@dataclass
 class ActivityFilter:
     status: str | None = None                   # str | None instead of Optional[str]
     name_prefix: str | None = None
@@ -57,7 +58,7 @@ class ActivityFilter:
         return filters
 
 
-@dataclass(slots=True)
+@dataclass
 class ActivityEvent:
     """Represents a mutation event to be written to an audit log."""
     activity_id: str
@@ -79,8 +80,9 @@ class ActivityEvent:
 
 
 # ── Union types: modernized with X | Y syntax ────────────────────────────────
+from typing import Union
 
-ActivityOrError = ActivityRecord | dict[str, str]   # X | Y instead of Union[X, Y]
+ActivityOrError = Union[ActivityRecord, dict[str, str]]   # Union for runtime type alias compatibility
 
 
 def make_activity(
