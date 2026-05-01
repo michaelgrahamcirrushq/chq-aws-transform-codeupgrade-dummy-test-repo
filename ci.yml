@@ -16,8 +16,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          # Pinned to 3.8 — transform should update this
-          python-version: "3.8"
+          python-version: "3.13"
 
       - name: Install dependencies
         run: |
@@ -44,7 +43,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: "3.8"       # also outdated here
+          python-version: "3.13"
 
       - name: Build deployment package
         run: |

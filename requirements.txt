@@ -1,14 +1,12 @@
 # requirements.txt
-# Pinned to outdated versions — intentional for AWS Transform testing.
-# Many of these have significant newer releases with breaking changes or
-# security fixes that the python-version-upgrade transformation should flag.
+# Updated for Python 3.13 compatibility.
 
-# AWS SDK – boto3 1.26.x is from late 2022; current is 1.34+
-boto3==1.26.137
-botocore==1.29.137
+# AWS SDK – latest versions
+boto3>=1.35.0
+botocore>=1.35.0
 
-# HTTP – requests 2.28.x; 2.31+ patches several CVEs
-requests==2.28.2
+# HTTP – latest requests with security patches
+requests>=2.32.0
 
 # Data validation – pydantic v1; v2 has a different API
 pydantic==1.10.7
