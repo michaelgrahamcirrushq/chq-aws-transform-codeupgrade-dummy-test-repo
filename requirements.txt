@@ -8,8 +8,8 @@ botocore>=1.35.0
 # HTTP – latest requests with security patches
 requests>=2.32.0
 
-# Data validation – pydantic v1; v2 has a different API
-pydantic==1.10.7
+# Data validation – pydantic v2
+pydantic>=2.10.0
 
 # Date/time utilities – arrow 1.2.x
 arrow==1.2.3
