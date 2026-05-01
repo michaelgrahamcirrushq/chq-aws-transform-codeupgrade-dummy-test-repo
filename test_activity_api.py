@@ -1,12 +1,14 @@
 """
 tests/test_activity_api.py  –  Unit tests for the activity API
-Uses Python 3.8-compatible test patterns.
+Updated for Python 3.13.
 """
+from __future__ import annotations
+
 import json
 import os
 import unittest
 from datetime import datetime
-from typing import Dict, Any                # should become dict[str, Any] in 3.9+
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -39,9 +41,9 @@ from lambda_functions.utils import (
 def _api_event(
     method: str,
     path: str,
-    body: Dict[str, Any] = None,        # Optional positional – old style
-    path_params: Dict[str, str] = None,
-    query_params: Dict[str, str] = None,
+    body: dict[str, Any] = None,
+    path_params: dict[str, str] = None,
+    query_params: dict[str, str] = None,
 ) -> dict:
     return {
         "httpMethod": method,

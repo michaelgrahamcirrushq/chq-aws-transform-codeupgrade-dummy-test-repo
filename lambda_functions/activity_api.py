@@ -6,7 +6,6 @@ import json
 import logging
 import os
 import boto3
-from typing import Dict, List, Optional
 from datetime import datetime, timezone
 
 logger = logging.getLogger()

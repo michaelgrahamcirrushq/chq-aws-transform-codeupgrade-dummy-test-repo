@@ -1,13 +1,15 @@
 """
 utils.py  –  Shared utility helpers
-Intentionally uses Python 3.8-era patterns throughout.
+Updated for Python 3.13 with modern type hints.
 """
+from __future__ import annotations
+
 import hashlib
 import json
 import os
 import re
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 
 # ── String formatting: old % style and .format() instead of f-strings ────────
@@ -22,9 +24,9 @@ def format_error_message(code: int, detail: str) -> str:
     return "Error {code}: {detail}".format(code=code, detail=detail)
 
 
-# ── Type hints: 3.8 style (no X | Y union syntax, no built-in generics) ──────
+# ── Type hints: modern Python 3.13 style ─────────────────────────────────────
 
-def parse_pagination(params: Optional[Dict[str, str]]) -> Tuple[int, int]:
+def parse_pagination(params: dict[str, str] | None) -> tuple[int, int]:
     """Return (limit, offset) from query string params."""
     if params is None:
         return (20, 0)
@@ -42,7 +44,7 @@ def parse_pagination(params: Optional[Dict[str, str]]) -> Tuple[int, int]:
     return (limit, offset)
 
 
-def coerce_to_str_list(value: Union[str, List[str], None]) -> List[str]:
+def coerce_to_str_list(value: str | list[str] | None) -> list[str]:
     """Normalise a value that might be a string or list into a list of strings."""
     # 3.8 style: no match/case, manual isinstance chain
     if value is None:
@@ -55,7 +57,7 @@ def coerce_to_str_list(value: Union[str, List[str], None]) -> List[str]:
         return [str(value)]
 
 
-# ── datetime: utcnow() is deprecated from 3.12 onwards ───────────────────────
+# ── datetime: using timezone-aware datetime ───────────────────────────────────
 
 def utc_now_iso() -> str:
     """Return current UTC time as ISO-8601 string."""
@@ -67,12 +69,12 @@ def utc_timestamp() -> float:
     return datetime.now(timezone.utc).timestamp()
 
 
-# ── Exception handling: broad bare except still works but frowned upon ────────
+# ── Exception handling: using explicit Exception catch ────────────────────────
 
-def safe_json_loads(raw: str) -> Optional[Dict[str, Any]]:
+def safe_json_loads(raw: str) -> dict[str, Any] | None:
     try:
         return json.loads(raw)
-    except:                                        # bare except – bad practice
+    except Exception:
         return None
 
 
@@ -83,7 +85,7 @@ def safe_int(value: Any, default: int = 0) -> int:
         return default
 
 
-# ── Regex: compiled but uses deprecated re.template flag ─────────────────────
+# ── Regex: compiled ──────────────────────────────────────────────────────────
 
 SLUG_RE = re.compile(r"[^a-z0-9\-_]", re.IGNORECASE)
 
@@ -94,7 +96,7 @@ def slugify(text: str) -> str:
 
 # ── Dict merge: 3.8 uses {**a, **b} instead of a | b (requires 3.9) ─────────
 
-def merge_dicts(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
+def merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     # 3.9+ would be:  return base | override
     return {**base, **override}
 
