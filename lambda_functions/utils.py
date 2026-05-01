@@ -89,7 +89,7 @@ SLUG_RE = re.compile(r"[^a-z0-9\-_]", re.IGNORECASE)
 
 
 def slugify(text: str) -> str:
-    return SLUG_RE.sub("-", text.lower()).strip("-")
+    return SLUG_RE.sub("-", text.lower())
 
 
 # ── Dict merge: 3.8 uses {**a, **b} instead of a | b (requires 3.9) ─────────
