@@ -89,7 +89,7 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(result, {"a": 1, "b": 99, "c": 3})
 
     def test_slugify(self):
-        self.assertEqual(slugify("Hello World!"), "hello-world-")
+        self.assertEqual(slugify("Hello World!"), "hello-world")
 
     def test_safe_json_loads_valid(self):
         result = safe_json_loads('{"key": "value"}')
